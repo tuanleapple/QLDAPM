@@ -1,36 +1,44 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# SIMS — Frontend Web (Next.js)
 
-## Getting Started
+Giao diện Web của **Hệ thống Quản lý Thực tập Sinh viên (SIMS)**, xây dựng bằng **Next.js 16 (App Router)**, **React 19** và **Tailwind CSS v4**.
 
-First, run the development server:
+> Để cài đặt và chạy toàn bộ hệ thống (PostgreSQL + Backend + Frontend), xem [`../README.md`](../README.md).
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+## Cấu hình môi trường
+
+Mặc định Frontend kết nối Backend API tại `http://localhost:3000/api`. Nếu cần đổi URL API, tạo file `frontend/.env.local`:
+
+```env
+NEXT_PUBLIC_API_URL=http://localhost:3000/api
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Chạy cục bộ (Development)
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Chạy tại thư mục `frontend/` (cổng `3001` để khớp `CORS_ORIGIN=http://localhost:3001` của Backend):
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm run dev -- -p 3001
+```
 
-## Learn More
+Truy cập: **http://localhost:3001**
 
-To learn more about Next.js, take a look at the following resources:
+## Kiểm tra chất lượng & Build
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```bash
+npm run lint
+npx tsc --noEmit
+npm run build -- --webpack
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Các nhóm màn hình chính (`app/`)
 
-## Deploy on Vercel
+- **Xác thực:** `/login`, `/register`, `/change-password`
+- **Sinh viên (`STUDENT`):** `/student/dashboard`, `/student/register-intern`, `/student/progress`, `/student/submit-report`
+- **Cán bộ quản lý (`OFFICER`):** `/officer/dashboard`, `/officer/periods`, `/officer/enterprises`, `/officer/criteria`, `/officer/users`, `/officer/progress-tracking`, `/admin/application/[id]`, `/admin/result`
+- **Giảng viên hướng dẫn (`SUPERVISOR`):** `/supervisor/dashboard`, `/supervisor/evaluate/[id]`
+- **Đại diện Doanh nghiệp (`ENTERPRISE_REP`):** `/enterprise/dashboard`, `/enterprise/progress/[id]`, `/enterprise/evaluate/[id]`
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Tài liệu tích hợp
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- Hướng dẫn tích hợp màn hình & API: [`../docs/frontend-integration.md`](../docs/frontend-integration.md)
+- Đặc tả API Backend: [`../docs/api.md`](../docs/api.md)
