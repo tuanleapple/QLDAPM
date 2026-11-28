@@ -1,7 +1,7 @@
 // frontend/app/admin/application/[id]/page.tsx
 'use client';
 
-import React, { use, useEffect, useState, useCallback } from 'react';
+import React, { Suspense, use, useEffect, useState, useCallback } from 'react';
 import Link from 'next/link';
 import {
   ArrowLeftIcon,
@@ -24,7 +24,7 @@ interface PageProps {
   params: Promise<{ id: string }>;
 }
 
-export default function ApplicationDetailPage({ params }: PageProps) {
+function ApplicationDetailContent({ params }: PageProps) {
   const resolvedParams = use(params);
   const profileId = resolvedParams.id;
 
@@ -358,5 +358,20 @@ export default function ApplicationDetailPage({ params }: PageProps) {
         </main>
       </div>
     </div>
+  );
+}
+
+export default function ApplicationDetailPage(props: PageProps) {
+  return (
+    <Suspense
+      fallback={
+        <div className="min-h-screen bg-[#F8F9FA] p-12 text-center">
+          <div className="h-8 w-8 border-4 border-[#8093FF] border-t-transparent rounded-full animate-spin mx-auto mb-3" />
+          <p className="text-sm font-medium text-gray-500">Đang tải chi tiết hồ sơ...</p>
+        </div>
+      }
+    >
+      <ApplicationDetailContent {...props} />
+    </Suspense>
   );
 }

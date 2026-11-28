@@ -36,8 +36,8 @@ export default function ChangePasswordPage() {
       return;
     }
 
-    if (newPassword.length < 6) {
-      setErrorMessage('Mật khẩu mới phải có tối thiểu 6 ký tự.');
+    if (newPassword.length < 12 || newPassword.length > 128) {
+      setErrorMessage('Mật khẩu mới phải có độ dài từ 12 đến 128 ký tự.');
       return;
     }
 
@@ -186,7 +186,7 @@ export default function ChangePasswordPage() {
                 </button>
               </div>
               <p className="mt-2 text-xs text-gray-500">
-                Mật khẩu phải dài tối thiểu 8 ký tự, bao gồm chữ và số.
+                Mật khẩu phải dài tối thiểu 12 ký tự (tối đa 128 ký tự).
               </p>
             </div>
 
