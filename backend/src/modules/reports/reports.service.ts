@@ -89,7 +89,7 @@ export class ReportsService {
     try {
       saved = await this.repository.saveVersion(profileId, {
         storageName,
-        originalName: basename(file.originalname)
+        originalName: basename(this.decodeOriginalName(file.originalname))
           .replace(/[\u0000-\u001f\u007f]/g, '')
           .slice(0, 255),
         mimeType: type.mimeType,
@@ -196,6 +196,14 @@ export class ReportsService {
       offset += 46 + nameLength + extraLength + commentLength;
     }
     return names.has('[Content_Types].xml') && names.has('word/document.xml');
+  }
+
+  private decodeOriginalName(rawName: string): string {
+    if (/[^\x00-\xff]/.test(rawName)) {
+      return rawName;
+    }
+    const decoded = Buffer.from(rawName, 'latin1').toString('utf8');
+    return decoded.includes('\ufffd') ? rawName : decoded;
   }
 
   private throwUploadError(error: unknown): never {

@@ -84,14 +84,15 @@ export class InternshipsRepository {
     if (options.periodId)
       query.andWhere('profile.periodId = :periodId', { periodId: options.periodId });
     if (options.search?.trim()) {
+      const searchPattern = `%${options.search.trim()}%`;
       query.andWhere(
         new Brackets((where) =>
           where
-            .where('profile.title ILIKE :search', { search: `%${options.search?.trim()}%` })
-            .orWhere('enterprise.name ILIKE :search', { search: `%${options.search?.trim()}%` })
-            .orWhere('supervisor.fullName ILIKE :search', {
-              search: `%${options.search?.trim()}%`,
-            }),
+            .where('profile.title ILIKE :search', { search: searchPattern })
+            .orWhere('enterprise.name ILIKE :search', { search: searchPattern })
+            .orWhere('supervisor.fullName ILIKE :search', { search: searchPattern })
+            .orWhere('student.fullName ILIKE :search', { search: searchPattern })
+            .orWhere('student.studentCode ILIKE :search', { search: searchPattern }),
         ),
       );
     }
@@ -209,7 +210,7 @@ export class InternshipsRepository {
       query.andWhere('profile.periodId = :periodId', { periodId: options.periodId });
     if (options.search?.trim())
       query.andWhere(
-        '(profile.title ILIKE :search OR enterprise.name ILIKE :search OR supervisor.full_name ILIKE :search OR student.full_name ILIKE :search)',
+        '(profile.title ILIKE :search OR enterprise.name ILIKE :search OR supervisor.full_name ILIKE :search OR student.full_name ILIKE :search OR student.student_code ILIKE :search)',
         { search: `%${options.search.trim()}%` },
       );
     return query.take(10000).getRawMany();

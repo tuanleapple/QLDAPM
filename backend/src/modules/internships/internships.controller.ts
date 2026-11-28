@@ -87,7 +87,8 @@ export class InternshipsController {
     @Res({ passthrough: true }) response: Response,
   ) {
     response.setHeader('Content-Disposition', 'attachment; filename="internship-profiles.csv"');
-    return this.internships.exportProfiles(query);
+    const csv = await this.internships.exportProfiles(query);
+    return `\uFEFF${csv}`;
   }
 
   @Get('profiles')

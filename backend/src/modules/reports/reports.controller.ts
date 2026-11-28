@@ -133,9 +133,11 @@ export class ReportsController {
       req.user.role as UserRole,
     );
     const safeName = report.originalName.replace(/["\\\r\n]/g, '_');
+    const asciiFallback = safeName.replace(/[^\x20-\x7e]/g, '_');
+    const encodedName = encodeURIComponent(safeName);
     return new StreamableFile(buffer, {
       type: report.mimeType,
-      disposition: `attachment; filename="${safeName}"`,
+      disposition: `attachment; filename="${asciiFallback}"; filename*=UTF-8''${encodedName}`,
       length: buffer.length,
     });
   }
