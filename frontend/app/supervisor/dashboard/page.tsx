@@ -19,6 +19,11 @@ import { Badge } from '@/components/ui/Badge';
 import { Modal } from '@/components/ui/Modal';
 import { apiClient } from '@/lib/api-client';
 import {
+  EvaluationProgressStatus,
+  fetchEvaluationStatusMap,
+  getEvaluationBadgeInfo,
+} from '@/lib/evaluation-status';
+import {
   InternshipProfile,
   PaginatedResponse,
   ProgressComment,
@@ -27,6 +32,7 @@ import {
 
 export default function SupervisorDashboard() {
   const [profiles, setProfiles] = useState<InternshipProfile[]>([]);
+  const [evalStatuses, setEvalStatuses] = useState<Record<string, EvaluationProgressStatus>>({});
   const [loading, setLoading] = useState(true);
 
   // Detail Modal state
@@ -47,7 +53,10 @@ export default function SupervisorDashboard() {
         page: 1,
         limit: 50,
       });
-      setProfiles(res.items || []);
+      const items = res.items || [];
+      setProfiles(items);
+      const statusMap = await fetchEvaluationStatusMap(items, 'SUPERVISOR');
+      setEvalStatuses(statusMap);
     } catch (err) {
       console.error(err);
     } finally {
@@ -143,13 +152,16 @@ export default function SupervisorDashboard() {
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {profiles.map((p) => (
+              {profiles.map((p) => {
+                const isEligible = ['APPROVED', 'REPORT_SUBMITTED'].includes(p.status);
+                const evalInfo = getEvaluationBadgeInfo(evalStatuses[p.id], 'Chấm điểm');
+                return (
                 <div
                   key={p.id}
                   className="rounded-3xl border border-gray-200/80 bg-white p-6 shadow-xs flex flex-col justify-between hover:shadow-md transition"
                 >
                   <div className="space-y-3">
-                    <div className="flex items-start justify-between">
+                    <div className="flex items-start justify-between gap-2">
                       <div className="flex items-center gap-3">
                         <div className="h-10 w-10 rounded-full bg-indigo-50 border border-indigo-100 flex items-center justify-center font-bold text-[#8093FF]">
                           {p.student?.fullName?.charAt(0) || p.student?.email?.charAt(0).toUpperCase()}
@@ -161,7 +173,12 @@ export default function SupervisorDashboard() {
                           <p className="text-xs text-gray-400">{p.student?.email}</p>
                         </div>
                       </div>
-                      <Badge status={p.status} />
+                      <div className="flex flex-col items-end gap-1">
+                        <Badge status={p.status} />
+                        {isEligible && (
+                          <Badge variant={evalInfo.variant}>{evalInfo.label}</Badge>
+                        )}
+                      </div>
                     </div>
 
                     <div className="bg-gray-50 rounded-2xl p-3 text-xs space-y-1 text-gray-600">
@@ -190,14 +207,19 @@ export default function SupervisorDashboard() {
 
                     <Link
                       href={`/supervisor/evaluate/${p.id}`}
-                      className="flex-1 flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-[#8093FF] text-white text-xs font-bold hover:opacity-90 shadow-xs transition"
+                      className={`flex-1 flex items-center justify-center gap-1.5 py-2.5 rounded-xl text-xs font-bold transition ${
+                        evalInfo.isSubmitted
+                          ? 'border border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100'
+                          : 'bg-[#8093FF] text-white hover:opacity-90 shadow-xs'
+                      }`}
                     >
                       <ClipboardDocumentCheckIcon className="w-4 h-4" />
-                      <span>Chấm điểm</span>
+                      <span>{evalInfo.actionLabel}</span>
                     </Link>
                   </div>
                 </div>
-              ))}
+                );
+              })}
             </div>
           )}
 
