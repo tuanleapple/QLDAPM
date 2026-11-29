@@ -17,13 +17,20 @@ import { AppSidebar } from '@/components/layout/AppSidebar';
 import { AppHeader } from '@/components/layout/AppHeader';
 import { Badge } from '@/components/ui/Badge';
 import { apiClient } from '@/lib/api-client';
+import {
+  EvaluationProgressStatus,
+  fetchEvaluationStatusMap,
+  getEvaluationBadgeInfo,
+} from '@/lib/evaluation-status';
 import { InternshipProfile, PaginatedResponse } from '@/types/api';
 
 export default function EnterpriseDashboard() {
   const [profiles, setProfiles] = useState<InternshipProfile[]>([]);
+  const [evalStatuses, setEvalStatuses] = useState<Record<string, EvaluationProgressStatus>>({});
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [filterStatus, setFilterStatus] = useState<string>('ALL');
+  const [filterEval, setFilterEval] = useState<string>('ALL');
 
   const fetchProfiles = useCallback(async () => {
     try {
@@ -32,7 +39,10 @@ export default function EnterpriseDashboard() {
         page: 1,
         limit: 50,
       });
-      setProfiles(res.items || []);
+      const items = res.items || [];
+      setProfiles(items);
+      const statusMap = await fetchEvaluationStatusMap(items, 'ENTERPRISE');
+      setEvalStatuses(statusMap);
     } catch (err) {
       console.error('Lỗi khi tải danh sách sinh viên thực tập:', err);
     } finally {
@@ -56,7 +66,15 @@ export default function EnterpriseDashboard() {
       filterStatus === 'ALL' ||
       p.status === filterStatus;
 
-    return matchesSearch && matchesStatus;
+    const currentEval = evalStatuses[p.id];
+    const matchesEval =
+      filterEval === 'ALL' ||
+      (filterEval === 'PENDING' &&
+        ['APPROVED', 'REPORT_SUBMITTED'].includes(p.status) &&
+        currentEval !== 'SUBMITTED') ||
+      (filterEval === 'SUBMITTED' && currentEval === 'SUBMITTED');
+
+    return matchesSearch && matchesStatus && matchesEval;
   });
 
   const totalInterns = profiles.length;
@@ -134,17 +152,32 @@ export default function EnterpriseDashboard() {
               />
             </div>
 
-            <div className="flex items-center gap-2 w-full md:w-auto">
-              <span className="text-xs font-semibold text-gray-500">Trạng thái:</span>
-              <select
-                value={filterStatus}
-                onChange={(e) => setFilterStatus(e.target.value)}
-                className="rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm text-gray-700 focus:border-[#8093FF] focus:outline-none"
-              >
-                <option value="ALL">Tất cả hồ sơ</option>
-                <option value="APPROVED">Đang thực tập (APPROVED)</option>
-                <option value="REPORT_SUBMITTED">Đã nộp báo cáo (REPORT_SUBMITTED)</option>
-              </select>
+            <div className="flex flex-wrap items-center gap-3 w-full md:w-auto">
+              <div className="flex items-center gap-2">
+                <span className="text-xs font-semibold text-gray-500">Hồ sơ:</span>
+                <select
+                  value={filterStatus}
+                  onChange={(e) => setFilterStatus(e.target.value)}
+                  className="rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm text-gray-700 focus:border-[#8093FF] focus:outline-none"
+                >
+                  <option value="ALL">Tất cả hồ sơ</option>
+                  <option value="APPROVED">Đang thực tập (APPROVED)</option>
+                  <option value="REPORT_SUBMITTED">Đã nộp báo cáo (REPORT_SUBMITTED)</option>
+                </select>
+              </div>
+
+              <div className="flex items-center gap-2">
+                <span className="text-xs font-semibold text-gray-500">Đánh giá:</span>
+                <select
+                  value={filterEval}
+                  onChange={(e) => setFilterEval(e.target.value)}
+                  className="rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm text-gray-700 focus:border-[#8093FF] focus:outline-none"
+                >
+                  <option value="ALL">Tất cả</option>
+                  <option value="PENDING">Chưa nộp điểm (Chưa chấm / Nháp)</option>
+                  <option value="SUBMITTED">Đã chấm xong</option>
+                </select>
+              </div>
             </div>
           </div>
 
@@ -177,7 +210,10 @@ export default function EnterpriseDashboard() {
                       GV Hướng dẫn
                     </th>
                     <th className="px-6 py-4 text-left text-xs font-bold uppercase tracking-wider text-gray-500">
-                      Trạng thái
+                      Hồ sơ
+                    </th>
+                    <th className="px-6 py-4 text-left text-xs font-bold uppercase tracking-wider text-gray-500">
+                      Đánh giá DN
                     </th>
                     <th className="px-6 py-4 text-right text-xs font-bold uppercase tracking-wider text-gray-500">
                       Hành động
@@ -185,7 +221,10 @@ export default function EnterpriseDashboard() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-50 bg-white">
-                  {filteredProfiles.map((p) => (
+                  {filteredProfiles.map((p) => {
+                    const isEligible = ['APPROVED', 'REPORT_SUBMITTED'].includes(p.status);
+                    const evalInfo = getEvaluationBadgeInfo(evalStatuses[p.id], 'Chấm điểm DN');
+                    return (
                     <tr key={p.id} className="hover:bg-slate-50/70 transition">
                       <td className="px-6 py-4 whitespace-nowrap">
                         <div className="flex items-center gap-3">
@@ -215,6 +254,14 @@ export default function EnterpriseDashboard() {
                         <Badge status={p.status} />
                       </td>
 
+                      <td className="px-6 py-4 whitespace-nowrap">
+                        {isEligible ? (
+                          <Badge variant={evalInfo.variant}>{evalInfo.label}</Badge>
+                        ) : (
+                          <span className="text-xs text-gray-400">Chưa mở chấm</span>
+                        )}
+                      </td>
+
                       <td className="px-6 py-4 whitespace-nowrap text-right text-sm">
                         <div className="flex items-center justify-end gap-2">
                           <Link
@@ -227,16 +274,21 @@ export default function EnterpriseDashboard() {
 
                           <Link
                             href={`/enterprise/evaluate/${p.id}`}
-                            className="flex items-center gap-1.5 rounded-xl bg-[#8093FF] px-3.5 py-2 text-xs font-bold text-white shadow-sm shadow-indigo-100 hover:opacity-90 transition"
+                            className={`flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold transition ${
+                              evalInfo.isSubmitted
+                                ? 'border border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100'
+                                : 'bg-[#8093FF] text-white shadow-sm shadow-indigo-100 hover:opacity-90'
+                            }`}
                           >
                             <ClipboardDocumentCheckIcon className="h-4 w-4" />
-                            <span>Chấm điểm DN</span>
+                            <span>{evalInfo.actionLabel}</span>
                             <ArrowRightIcon className="h-3 w-3" />
                           </Link>
                         </div>
                       </td>
                     </tr>
-                  ))}
+                    );
+                  })}
                 </tbody>
               </table>
             )}
