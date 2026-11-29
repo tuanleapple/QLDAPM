@@ -77,7 +77,7 @@ npm --prefix backend run start:dev
 npm --prefix frontend run dev -- -p 3001
 ```
 
-**Cách 2 — Chạy đồng thời từ root:**
+**Cách 2 — Chạy đồng thời từ thư mục gốc** *(đã cấu hình sẵn Backend cổng `3000` và Frontend cổng `3001` trong `package.json`)*:
 
 ```bash
 npm run dev
@@ -136,7 +136,7 @@ npm --prefix frontend exec tsc -- --noEmit
 npm --prefix frontend run build -- --webpack
 
 # Kiểm thử tích hợp & hồi quy (khi Backend & Frontend đang chạy)
-node test/run-a54-tests.js
+node test/increment2/run-a54-tests.js
 ```
 
 ---
@@ -167,4 +167,4 @@ node test/run-a54-tests.js
 - Thiết kế & yêu cầu Backend: [`docs/backend-design.md`](docs/backend-design.md), [`docs/backend-requirements.md`](docs/backend-requirements.md)
 - API Contract & hướng dẫn tích hợp Frontend: [`docs/api.md`](docs/api.md), [`docs/frontend-integration.md`](docs/frontend-integration.md)
 - Hướng dẫn test API & Swagger: [`docs/testing-api.md`](docs/testing-api.md)
-- Tài liệu kiểm thử & danh sách lỗi: [`test/README.md`](test/README.md), [`test/DANH_SACH_LOI.md`](test/DANH_SACH_LOI.md)
+- Tài liệu kiểm thử & báo cáo tổng hợp (P11/P12): [`test/README.md`](test/README.md), [`test/BAO_CAO_TONG_HOP_KIEM_TRA_HE_THONG_INC1_INC2_INC3.md`](test/BAO_CAO_TONG_HOP_KIEM_TRA_HE_THONG_INC1_INC2_INC3.md)
